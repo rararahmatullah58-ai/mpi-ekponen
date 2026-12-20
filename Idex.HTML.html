@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bangun Ruang 3D: Media Pembelajaran Bersuara</title>
+<meta name="claude:search" content="Media pembelajaran interaktif matematika tentang bangun ruang dalam gambar tiga dimensi. Siswa memutar kubus, balok, prisma, limas, tabung, kerucut, dan bola, mengubah ukurannya, lalu mendengarkan penjelasan suara berbahasa Indonesia tentang pengertian, unsur, rumus, dan contoh hitungan. Mirip aplikasi belajar geometri 3D untuk SD dan SMP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5F3;--paper:#FFFFFF;--ink:#16222E;--mute:#52636F;--line:#C6D3D8;--accent:#0E7C86;--onacc:#FFFFFF;--hot:#E4572E;--edge:#16222E;--grid:rgba(22,34,46,.07);
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A21;--paper:#17252E;--ink:#E8F0F2;--mute:#9DB1BB;--line:#2B3E49;--accent:#4CC3CC;--onacc:#0F1A21;--hot:#FF8A5C;--edge:#E8F0F2;--grid:rgba(255,255,255,.05);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1A21;--paper:#17252E;--ink:#E8F0F2;--mute:#9DB1BB;--line:#2B3E49;--accent:#4CC3CC;--onacc:#0F1A21;--hot:#FF8A5C;--edge:#E8F0F2;--grid:rgba(255,255,255,.05);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:400 17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;margin:0;line-height:1.1}
+header{max-width:1120px;margin:0 auto;padding:28px 20px 8px}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800}
+header p{margin:8px 0 0;color:var(--mute);max-width:56ch}
+main{max-width:1120px;margin:0 auto;padding:12px 20px 40px}
+.shapes{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
+button,input,select{font:inherit;color:inherit}
+.pill{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 16px;cursor:pointer;font-weight:700}
+.pill[aria-pressed="true"]{background:var(--accent);color:var(--onacc);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.stage{background:var(--paper);border:2px solid var(--line);border-radius:6px;overflow:hidden}
+.cv{height:min(52vh,430px);min-height:300px;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.hint{position:absolute;left:12px;bottom:8px;font-size:.8rem;color:var(--mute);pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 14px;border-top:2px solid var(--line)}
+.bar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.bar input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block}
+.params{padding:4px 14px 14px;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(120px,38%) 1fr 64px;gap:10px;align-items:center}
+.row input{width:100%;accent-color:var(--accent)}
+.row output{text-align:right;font-weight:700}
+.panel{background:var(--paper);border:2px solid var(--line);border-radius:6px}
+.tabs{display:flex;border-bottom:2px solid var(--line)}
+.tab{flex:1;background:none;border:0;border-right:2px solid var(--line);padding:10px 4px;cursor:pointer;font-weight:700;color:var(--mute)}
+.tab:last-child{border-right:0}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--onacc)}
+.body{padding:16px 18px 6px}
+.body h2{font-size:1.5rem;margin-bottom:10px}
+.body p{margin:0 0 12px;padding:4px 8px;border-left:4px solid transparent}
+.f{margin:0 0 12px;padding:8px 12px;border:2px dashed var(--line);font-weight:700;overflow-x:auto;white-space:nowrap}
+.now{border-left-color:var(--hot)!important;background:color-mix(in srgb,var(--hot) 12%,transparent)}
+.voice{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px 14px;border-top:2px solid var(--line)}
+.btn{border:2px solid var(--accent);background:var(--accent);color:var(--onacc);padding:7px 16px;border-radius:4px;cursor:pointer;font-weight:700}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.stop{background:var(--hot);border-color:var(--hot);color:#fff}
+.voice select{background:var(--paper);border:2px solid var(--line);border-radius:4px;padding:5px 6px}
+.stat{flex-basis:100%;font-size:.82rem;color:var(--mute);margin:0}
+.counts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.counts span{border:2px solid var(--line);padding:2px 10px;border-radius:4px;font-weight:700}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media print{.voice,.shapes{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Bangun Ruang 3D</h1>
+<p>Putar bangun ruang dengan jari atau kursor, ubah ukurannya, lalu dengarkan penjelasannya.</p>
+</header>
+<main>
+<div class="shapes" id="shapes" role="group" aria-label="Pilih bangun ruang"></div>
+<div class="grid">
+<section class="stage" aria-label="Gambar 3 dimensi">
+<div class="cv" id="cv"><canvas id="c" aria-label="Gambar bangun ruang 3 dimensi, dapat diputar"></canvas><div class="hint">Seret untuk memutar, gulir untuk zoom</div></div>
+<div class="bar">
+<label><input type="checkbox" id="tSisi" checked><span class="sw" style="background:#2a9d8f"></span>Sisi</label>
+<label><input type="checkbox" id="tRusuk" checked><span class="sw" style="background:var(--edge)"></span>Rusuk</label>
+<label><input type="checkbox" id="tTitik" checked><span class="sw" style="background:var(--hot)"></span>Titik sudut</label>
+<label><input type="checkbox" id="tAuto">Putar otomatis</label>
+</div>
+<div class="params" id="params"></div>
+</section>
+<section class="panel" aria-label="Materi">
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="body" id="body" aria-live="polite"></div>
+<div class="voice">
+<button class="btn" id="bPlay">Dengarkan tab ini</button>
+<button class="btn alt" id="bAll">Pemandu lengkap</button>
+<label>Kecepatan <select id="rate"><option value="0.8">Lambat</option><option value="0.95" selected>Normal</option><option value="1.15">Cepat</option></select></label>
+<p class="stat" id="stat"></p>
+</div>
+</section>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,$=s=>document.querySelector(s);
+const fmt=n=>n.toLocaleString('id-ID',{maximumFractionDigits:2});
+const H=Math.hypot,PI=Math.PI;
+const S={
+kubus:{n:'Kubus',poly:1,c:[6,12,8],pr:[['s','rusuk (s)',1,8,3]],
+ geo:p=>new T.BoxGeometry(p.s,p.s,p.s),
+ lp:p=>6*p.s*p.s,v:p=>p.s**3,lpF:'L = 6 × s²',vF:'V = s³',lpS:p=>`6 × ${p.s}²`,vS:p=>`${p.s}³`,
+ def:'Kubus adalah bangun ruang yang dibatasi oleh enam sisi berbentuk persegi yang ukurannya sama.',
+ ciri:'Semua rusuk kubus sama panjang, dan semua sudutnya siku-siku. Contohnya dadu dan kotak kado.',
+ unsur:'Keenam sisinya persegi. Dua belas rusuknya sama panjang. Delapan titik sudutnya tempat tiga rusuk bertemu.',
+ terms:'Huruf s adalah panjang rusuk kubus.'},
+balok:{n:'Balok',poly:1,c:[6,12,8],pr:[['p','panjang (p)',1,8,5],['l','lebar (l)',1,8,3],['t','tinggi (t)',1,8,2]],
+ geo:p=>new T.BoxGeometry(p.p,p.t,p.l),
+ lp:p=>2*(p.p*p.l+p.p*p.t+p.l*p.t),v:p=>p.p*p.l*p.t,lpF:'L = 2 × (p×l + p×t + l×t)',vF:'V = p × l × t',
+ lpS:p=>`2 × (${p.p}×${p.l} + ${p.p}×${p.t} + ${p.l}×${p.t})`,vS:p=>`${p.p} × ${p.l} × ${p.t}`,
+ def:'Balok adalah bangun ruang yang dibatasi oleh tiga pasang sisi berbentuk persegi panjang. Setiap pasang sisi saling berhadapan dan sama besar.',
+ ciri:'Rusuk-rusuk yang sejajar sama panjang. Contohnya kardus mi instan dan batu bata.',
+ unsur:'Enam sisinya berbentuk persegi panjang. Dua belas rusuknya terdiri dari empat rusuk panjang, empat rusuk lebar, dan empat rusuk tinggi. Delapan titik sudutnya berada di setiap pojok.',
+ terms:'Huruf p adalah panjang, l adalah lebar, dan t adalah tinggi balok.'},
+prisma:{n:'Prisma segitiga',poly:1,c:[5,9,6],pr:[['a','alas segitiga (a)',1,8,3],['b','tinggi segitiga (b)',1,8,4],['t','tinggi prisma (t)',1,8,5]],
+ geo:p=>{const s=new T.Shape();s.moveTo(0,0);s.lineTo(p.a,0);s.lineTo(0,p.b);const g=new T.ExtrudeGeometry(s,{depth:p.t,bevelEnabled:false});g.center();return g},
+ lp:p=>p.a*p.b+(p.a+p.b+H(p.a,p.b))*p.t,v:p=>.5*p.a*p.b*p.t,lpF:'L = 2 × Luas alas + Keliling alas × t',vF:'V = Luas alas × t',
+ lpS:p=>`2 × ${fmt(.5*p.a*p.b)} + ${fmt(p.a+p.b+H(p.a,p.b))} × ${p.t}`,vS:p=>`${fmt(.5*p.a*p.b)} × ${p.t}`,
+ note:p=>`Alasnya segitiga siku-siku. Luas alas = ½ × ${p.a} × ${p.b} = ${fmt(.5*p.a*p.b)} cm². Sisi miring = √(${p.a}² + ${p.b}²) = ${fmt(H(p.a,p.b))} cm. Keliling alas = ${fmt(p.a+p.b+H(p.a,p.b))} cm.`,
+ def:'Prisma segitiga adalah bangun ruang yang memiliki alas dan tutup berbentuk segitiga yang sama, serta tiga sisi tegak berbentuk persegi panjang.',
+ ciri:'Jika dipotong sejajar alas, hasilnya selalu segitiga yang sama. Contohnya atap rumah model pelana dan bungkus cokelat segitiga.',
+ unsur:'Dua sisi berbentuk segitiga dan tiga sisi berbentuk persegi panjang. Sembilan rusuknya terdiri dari enam rusuk alas dan tutup, serta tiga rusuk tegak. Enam titik sudutnya berada di alas dan tutup.',
+ terms:'Luas alas adalah luas segitiga. Keliling alas adalah jumlah ketiga sisi segitiga. Huruf t adalah tinggi prisma.'},
+limas:{n:'Limas segi empat',poly:1,c:[5,8,5],pr:[['a','sisi alas (a)',1,8,4],['t','tinggi (t)',1,8,5]],
+ geo:p=>{const g=new T.ConeGeometry(p.a/Math.SQRT2,p.t,4);g.rotateY(PI/4);return g},
+ lp:p=>p.a*p.a+2*p.a*H(p.a/2,p.t),v:p=>p.a*p.a*p.t/3,lpF:'L = a² + 2 × a × s',vF:'V = ⅓ × a² × t',
+ lpS:p=>`${p.a}² + 2 × ${p.a} × ${fmt(H(p.a/2,p.t))}`,vS:p=>`⅓ × ${p.a}² × ${p.t}`,
+ note:p=>`Tinggi sisi tegak s = √((a/2)² + t²) = ${fmt(H(p.a/2,p.t))} cm.`,
+ def:'Limas segi empat adalah bangun ruang yang alasnya berbentuk segi empat, dan keempat sisi tegaknya berbentuk segitiga yang bertemu di satu titik puncak.',
+ ciri:'Contohnya piramida di Mesir dan atap rumah berbentuk limas.',
+ unsur:'Satu sisi alas berbentuk persegi dan empat sisi tegak berbentuk segitiga. Delapan rusuknya terdiri dari empat rusuk alas dan empat rusuk tegak. Lima titik sudutnya adalah empat sudut alas dan satu titik puncak.',
+ terms:'Huruf a adalah sisi alas, t adalah tinggi limas, dan s adalah tinggi sisi tegak yang berbentuk segitiga.'},
+tabung:{n:'Tabung',c:[3,2,0],pr:[['r','jari-jari (r)',1,5,2],['t','tinggi (t)',1,8,5]],
+ geo:p=>new T.CylinderGeometry(p.r,p.r,p.t,48),
+ lp:p=>2*PI*p.r*(p.r+p.t),v:p=>PI*p.r*p.r*p.t,lpF:'L = 2 × π × r × (r + t)',vF:'V = π × r² × t',
+ lpS:p=>`2 × π × ${p.r} × (${p.r} + ${p.t})`,vS:p=>`π × ${p.r}² × ${p.t}`,
+ def:'Tabung adalah bangun ruang yang dibatasi oleh dua lingkaran yang sama besar dan sejajar, serta satu selimut berbentuk lengkung.',
+ ciri:'Contohnya kaleng susu, drum, dan pipa.',
+ unsur:'Tiga sisinya adalah alas, tutup, dan selimut. Dua rusuknya berupa garis lengkung di tepi alas dan tutup. Tabung tidak memiliki titik sudut.',
+ terms:'Huruf r adalah jari-jari lingkaran alas, t adalah tinggi tabung, dan pi sekitar 3,14.'},
+kerucut:{n:'Kerucut',c:[2,1,1],pr:[['r','jari-jari (r)',1,5,2],['t','tinggi (t)',1,8,5]],
+ geo:p=>new T.ConeGeometry(p.r,p.t,48),apex:p=>[0,p.t/2,0],
+ lp:p=>PI*p.r*(p.r+H(p.r,p.t)),v:p=>PI*p.r*p.r*p.t/3,lpF:'L = π × r × (r + s)',vF:'V = ⅓ × π × r² × t',
+ lpS:p=>`π × ${p.r} × (${p.r} + ${fmt(H(p.r,p.t))})`,vS:p=>`⅓ × π × ${p.r}² × ${p.t}`,
+ note:p=>`Garis pelukis s = √(r² + t²) = ${fmt(H(p.r,p.t))} cm.`,
+ def:'Kerucut adalah bangun ruang yang beralas lingkaran dan memiliki satu titik puncak. Selimutnya berbentuk lengkung yang meruncing ke atas.',
+ ciri:'Contohnya topi ulang tahun, tumpeng, dan cone es krim.',
+ unsur:'Dua sisinya adalah alas yang berbentuk lingkaran dan selimut. Satu rusuknya berupa garis lengkung di tepi alas. Satu titik sudutnya adalah titik puncak.',
+ terms:'Huruf r adalah jari-jari alas, t adalah tinggi, dan s adalah garis pelukis, yaitu jarak dari titik puncak ke tepi alas.'},
+bola:{n:'Bola',c:[1,0,0],pr:[['r','jari-jari (r)',1,5,3]],
+ geo:p=>new T.SphereGeometry(p.r,48,32),
+ lp:p=>4*PI*p.r*p.r,v:p=>4/3*PI*p.r**3,lpF:'L = 4 × π × r²',vF:'V = 4/3 × π × r³',
+ lpS:p=>`4 × π × ${p.r}²`,vS:p=>`4/3 × π × ${p.r}³`,
+ def:'Bola adalah bangun ruang yang hanya memiliki satu sisi lengkung. Semua titik pada permukaannya berjarak sama dari titik pusat.',
+ ciri:'Contohnya bola sepak, kelereng, dan globe.',
+ unsur:'Bola hanya memiliki satu sisi lengkung, tanpa rusuk, dan tanpa titik sudut. Titik pusat berada di tengah bola.',
+ terms:'Huruf r adalah jari-jari, yaitu jarak dari titik pusat ke permukaan bola.'}
+};
+const TABS=['Pengertian','Unsur','Rumus','Hitung'];
+let key='kubus',P={},cur=0,tok=0,voice=null,grp=null,rot={x:.45,y:-.7},drag=null;
+
+/* ---------- 3D ---------- */
+const cv=$('#cv'),can=$('#c');
+const ren=new T.WebGLRenderer({canvas:can,antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,100);cam.position.z=9;
+scene.add(new T.HemisphereLight(0xffffff,0x6c8791,.9));
+const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(4,6,5);scene.add(dl);
+function size(){const w=cv.clientWidth,h=cv.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(cv);
+
+function build(){
+ if(grp){scene.remove(grp);grp.traverse(o=>o.geometry&&o.geometry.dispose())}
+ const d=S[key],g=d.geo(P),css=getComputedStyle(document.documentElement);
+ const solid=$('#tSisi').checked;
+ grp=new T.Group();
+ grp.add(new T.Mesh(g,new T.MeshStandardMaterial({color:0x2a9d8f,flatShading:!!d.poly,roughness:.55,transparent:true,opacity:solid?.92:.1,depthWrite:solid})));
+ const eg=new T.EdgesGeometry(g,25);
+ if($('#tRusuk').checked)grp.add(new T.LineSegments(eg,new T.LineBasicMaterial({color:css.getPropertyValue('--edge').trim()||'#16222e'})));
+ g.computeBoundingBox();const sz=new T.Vector3();g.boundingBox.getSize(sz);
+ const k=3.3/Math.max(sz.x,sz.y,sz.z);grp.scale.setScalar(k);
+ if($('#tTitik').checked){
+  let vs=[];
+  if(d.poly){const a=eg.attributes.position,seen=new Set();for(let i=0;i<a.count;i++){const v=[a.getX(i),a.getY(i),a.getZ(i)],id=v.map(x=>x.toFixed(3)).join();if(!seen.has(id)){seen.add(id);vs.push(v)}}}
+  else if(d.apex)vs=[d.apex(P)];
+  const sg=new T.SphereGeometry(.09/k,16,12),sm=new T.MeshBasicMaterial({color:css.getPropertyValue('--hot').trim()||'#e4572e',depthTest:false});
+  vs.forEach(v=>{const m=new T.Mesh(sg,sm);m.position.set(...v);m.renderOrder=9;grp.add(m)});
+ }
+ scene.add(grp);
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function loop(){requestAnimationFrame(loop);
+ if(!drag&&$('#tAuto').checked&&!reduce)rot.y+=.006;
+ if(grp){grp.rotation.set(rot.x,rot.y,0)}ren.render(scene,cam)})();
+can.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};can.setPointerCapture(e.pointerId)});
+can.addEventListener('pointermove',e=>{if(!drag)return;rot.y+=(e.clientX-drag.x)*.01;rot.x=Math.max(-1.5,Math.min(1.5,rot.x+(e.clientY-drag.y)*.01));drag={x:e.clientX,y:e.clientY}});
+['pointerup','pointercancel'].forEach(t=>can.addEventListener(t,()=>drag=null));
+can.addEventListener('wheel',e=>{e.preventDefault();cam.position.z=Math.max(5,Math.min(16,cam.position.z+e.deltaY*.01))},{passive:false});
+['tSisi','tRusuk','tTitik'].forEach(i=>$('#'+i).addEventListener('change',build));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(build,50));
+new MutationObserver(()=>setTimeout(build,50)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- Materi ---------- */
+function content(){
+ const d=S[key],p=P;
+ if(cur==0)return{h:d.n,ps:[d.def,d.ciri],fs:[]};
+ if(cur==1)return{h:'Unsur-unsur '+d.n,counts:d.c,ps:[`${d.n} memiliki ${d.c[0]} sisi, ${d.c[1]} rusuk, dan ${d.c[2]} titik sudut.`,d.unsur,'Nyalakan pilihan Sisi, Rusuk, dan Titik sudut di bawah gambar untuk melihat tiap unsurnya.'],fs:[]};
+ if(cur==2)return{h:'Rumus '+d.n,ps:['Luas permukaan adalah jumlah luas semua sisi. Volume adalah banyaknya ruang yang dapat diisi.',d.terms],fs:[d.lpF,d.vF]};
+ const vars=d.pr.map(q=>`${q[1]} ${p[q[0]]} cm`).join(', ');
+ return{h:'Hitung '+d.n,ps:[`Misalkan ${d.n.toLowerCase()} dengan ${vars}.`,d.note?d.note(p):'','Geser pengatur ukuran di bawah gambar, lalu dengarkan hitungannya lagi.'].filter(Boolean),
+  fs:[`L = ${d.lpS(p)} = ${fmt(d.lp(p))} cm²`,`V = ${d.vS(p)} = ${fmt(d.v(p))} cm³`]};
+}
+function render(){
+ const c=content();
+ $('#body').innerHTML=`<h2>${c.h}</h2>`+(c.counts?`<div class="counts"><span>${c.counts[0]} sisi</span><span>${c.counts[1]} rusuk</span><span>${c.counts[2]} titik sudut</span></div>`:'')+
+  c.ps.map(t=>`<p data-say>${t}</p>`).join('')+c.fs.map(t=>`<div class="f" data-say>${t}</div>`).join('');
+ document.querySelectorAll('.tab').forEach((b,i)=>b.setAttribute('aria-selected',i==cur));
+}
+function spoken(t){
+ return t.replace(/^L =/,'Luas permukaan sama dengan').replace(/^V =/,'Volume sama dengan')
+  .replace(/cm²/g,' sentimeter persegi').replace(/cm³/g,' sentimeter kubik').replace(/ cm\b/g,' sentimeter')
+  .replace(/4\/3/g,'empat per tiga').replace(/⅓/g,'sepertiga ').replace(/½/g,'setengah ')
+  .replace(/²/g,' kuadrat').replace(/³/g,' kubik').replace(/×/g,' kali ').replace(/π/g,' pi ')
+  .replace(/√/g,' akar ').replace(/\+/g,' ditambah ').replace(/=/g,' sama dengan ').replace(/[()]/g,' ').replace(/\//g,' per ');
+}
+
+/* ---------- Suara ---------- */
+const synth=window.speechSynthesis;
+function pickVoice(){if(!synth)return;const v=synth.getVoices();voice=v.find(x=>/^id[-_]/i.test(x.lang))||v.find(x=>/^ms/i.test(x.lang))||null;
+ $('#stat').textContent=!synth?'':voice?`Suara: ${voice.name}`:'Suara bahasa Indonesia belum ditemukan di perangkat ini, jadi suara bawaan dipakai. Pasang paket suara Indonesia di pengaturan perangkat untuk hasil terbaik.'}
+if(synth){pickVoice();synth.addEventListener&&synth.addEventListener('voiceschanged',pickVoice)}
+else $('#stat').textContent='Peramban ini belum mendukung suara. Gunakan Chrome, Edge, atau Safari terbaru.';
+function setBtn(on){$('#bPlay').textContent=on?'Berhenti':'Dengarkan tab ini';$('#bPlay').classList.toggle('stop',on);$('#bAll').disabled=on;$('#bAll').style.opacity=on?.5:1}
+function stop(){tok++;if(synth)synth.cancel();document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));setBtn(false)}
+function play(auto){
+ if(!synth)return;stop();const my=tok;setBtn(true);
+ const run=(tab,i)=>{
+  if(my!==tok)return;
+  if(i===0){cur=tab;render()}
+  const els=[...document.querySelectorAll('#body [data-say]')];
+  if(i>=els.length){if(auto&&tab<3)run(tab+1,0);else stop();return}
+  els.forEach(e=>e.classList.remove('now'));els[i].classList.add('now');els[i].scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+  const u=new SpeechSynthesisUtterance(spoken(els[i].textContent));
+  u.lang='id-ID';u.rate=+$('#rate').value;if(voice)u.voice=voice;
+  u.onend=()=>run(tab,i+1);u.onerror=()=>{if(my===tok)run(tab,i+1)};
+  synth.speak(u);
+ };
+ run(auto?0:cur,0);
+}
+$('#bPlay').onclick=()=>$('#bPlay').classList.contains('stop')?stop():play(false);
+$('#bAll').onclick=()=>play(true);
+
+/* ---------- UI ---------- */
+function drawParams(){
+ $('#params').innerHTML=S[key].pr.map(q=>`<div class="row"><label for="p_${q[0]}">Ukuran ${q[1]}</label><input type="range" id="p_${q[0]}" min="${q[2]}" max="${q[3]}" step="0.5" value="${P[q[0]]}"><output id="o_${q[0]}">${P[q[0]]} cm</output></div>`).join('');
+ S[key].pr.forEach(q=>$('#p_'+q[0]).addEventListener('input',e=>{P[q[0]]=+e.target.value;$('#o_'+q[0]).textContent=P[q[0]]+' cm';stop();build();render()}));
+}
+function pick(k){stop();key=k;P={};S[k].pr.forEach(q=>P[q[0]]=q[4]);
+ document.querySelectorAll('.pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));
+ drawParams();build();render()}
+$('#shapes').innerHTML=Object.keys(S).map(k=>`<button class="pill" data-k="${k}" aria-pressed="false">${S[k].n}</button>`).join('');
+document.querySelectorAll('.pill').forEach(b=>b.onclick=()=>pick(b.dataset.k));
+$('#tabs').innerHTML=TABS.map((t,i)=>`<button class="tab" role="tab" data-i="${i}">${t}</button>`).join('');
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{stop();cur=+b.dataset.i;render()});
+size();pick('kubus');
+</script>
+</body>
+</html>
